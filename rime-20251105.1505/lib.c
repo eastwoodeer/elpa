@@ -117,6 +117,10 @@ start(emacs_env *env, ptrdiff_t nargs, emacs_value args[], void *data) {
   char *user_data_dir = get_string(env, args[1]);
 
   RIME_STRUCT(RimeTraits, emacs_rime_traits);
+  /* TUI child frames are corrupted by librime writing expected LevelDB lock
+     errors to stderr when several independent Emacs processes share user-data.
+     Keep only FATAL native diagnostics; leave ordinary RIME logs disabled. */
+  emacs_rime_traits.min_log_level = 3;
 
   emacs_rime_traits.shared_data_dir = shared_data_dir;
   emacs_rime_traits.app_name = "rime.emacs";
